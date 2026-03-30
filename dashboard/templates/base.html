@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}AIO Bot Dashboard{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'bg-primary': '#0D0D0D',
+            'bg-card': '#161616',
+            'bg-sidebar': '#111111',
+            'bg-hover': '#1e1e1e',
+            'border-muted': '#2a2a2a',
+            'discord': '#5865F2',
+            'discord-hover': '#4752C4',
+            'text-muted': '#888',
+            'success': '#57F287',
+            'warning': '#FEE75C',
+            'danger': '#ED4245',
+          },
+          fontFamily: { sans: ['Inter', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-bg-primary text-white font-sans min-h-screen">
+  {% block content %}{% endblock %}
+  <script src="/static/js/dashboard.js"></script>
+  <script src="/static/js/preview.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

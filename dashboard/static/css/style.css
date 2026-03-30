@@ -1,0 +1,207 @@
+/* ── Base ──────────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  background-color: #0D0D0D;
+  color: #fff;
+  font-family: 'Inter', sans-serif;
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #111; }
+::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
+
+/* ── Navigation Items ───────────────────────────────────────────────────────── */
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #888;
+  transition: all 0.15s ease;
+  text-decoration: none;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  width: 100%;
+}
+.nav-item:hover { background: #1e1e1e; color: #fff; }
+.nav-item.active { background: rgba(88,101,242,0.15); color: #5865F2; }
+
+/* ── Cards ──────────────────────────────────────────────────────────────────── */
+.card {
+  background: #161616;
+  border: 1px solid #2a2a2a;
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.stat-card {
+  background: #161616;
+  border: 1px solid #2a2a2a;
+  border-radius: 16px;
+  padding: 20px;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.stat-card:hover { border-color: #5865F2; background: #1a1a2e; }
+
+.guild-card {
+  background: #161616;
+  border: 1px solid #2a2a2a;
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: all 0.2s;
+  text-decoration: none;
+  color: #fff;
+}
+.guild-card:hover { border-color: #5865F2; transform: translateY(-2px); box-shadow: 0 8px 32px rgba(88,101,242,0.15); }
+
+/* ── Section Title ──────────────────────────────────────────────────────────── */
+.section-title {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 24px;
+}
+.card-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: #ccc;
+}
+
+/* ── Settings Grid ──────────────────────────────────────────────────────────── */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+}
+
+/* ── Form Fields ────────────────────────────────────────────────────────────── */
+.field-group { display: flex; flex-direction: column; gap: 6px; }
+.field-label { font-size: 12px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.05em; }
+.field-input {
+  background: #1e1e1e;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: #fff;
+  font-family: 'Inter', sans-serif;
+  transition: border-color 0.15s;
+  outline: none;
+  width: 100%;
+}
+.field-input:focus { border-color: #5865F2; }
+.field-input::placeholder { color: #555; }
+
+/* ── Buttons ────────────────────────────────────────────────────────────────── */
+.btn-primary {
+  background: #5865F2;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+  font-family: 'Inter', sans-serif;
+}
+.btn-primary:hover { background: #4752C4; }
+
+.btn-danger {
+  background: transparent;
+  color: #ED4245;
+  border: 1px solid #ED4245;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'Inter', sans-serif;
+}
+.btn-danger:hover { background: #ED4245; color: #fff; }
+
+/* ── Toggle Switch (Large) ──────────────────────────────────────────────────── */
+.toggle { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background: #2a2a2a;
+  border-radius: 24px;
+  transition: 0.2s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  left: 3px; top: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.2s;
+}
+.toggle input:checked + .toggle-slider { background: #5865F2; }
+.toggle input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+/* ── Toggle Switch (Small) ───────────────────────────────────────────────────── */
+.toggle-sm { position: relative; display: inline-block; width: 36px; height: 20px; flex-shrink: 0; }
+.toggle-sm input { opacity: 0; width: 0; height: 0; }
+.toggle-slider-sm {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background: #2a2a2a;
+  border-radius: 20px;
+  transition: 0.2s;
+}
+.toggle-slider-sm::before {
+  content: '';
+  position: absolute;
+  width: 14px; height: 14px;
+  left: 3px; top: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.2s;
+}
+.toggle-sm input:checked + .toggle-slider-sm { background: #57F287; }
+.toggle-sm input:checked + .toggle-slider-sm::before { transform: translateX(16px); }
+
+/* ── Discord Preview Window ─────────────────────────────────────────────────── */
+.discord-preview-window {
+  background: #313338;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #1e1f22;
+}
+.discord-preview-header {
+  background: #2b2d31;
+  padding: 10px 14px;
+  border-bottom: 1px solid #1e1f22;
+}
+.discord-preview-body { padding: 16px; min-height: 180px; }
+
+.discord-embed {
+  display: flex;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #2b2d31;
+  border: 1px solid #1e1f22;
+  max-width: 100%;
+}
+.embed-color-bar { width: 4px; flex-shrink: 0; }
+.embed-content { padding: 12px 14px; flex: 1; min-width: 0; }
+
+/* ── Badges ──────────────────────────────────────────────────────────────────── */
+.badge-open { color: #57F287; font-size: 11px; font-weight: 600; }
+.badge-closed { color: #888; font-size: 11px; font-weight: 600; }

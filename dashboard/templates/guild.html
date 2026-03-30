@@ -1,0 +1,666 @@
+{% extends "base.html" %}
+{% block title %}{{ guild.name }} — Dashboard{% endblock %}
+{% block content %}
+<div class="flex min-h-screen">
+
+  <!-- ── Sidebar ─────────────────────────────────────────────────────────── -->
+  <aside class="w-64 bg-bg-sidebar border-r border-border-muted flex flex-col py-6 px-4 fixed h-full overflow-y-auto z-10">
+    <div class="flex items-center gap-3 mb-6 px-2">
+      <div class="w-8 h-8 bg-discord rounded-lg flex items-center justify-center text-xs font-bold">A</div>
+      <span class="font-bold truncate">{{ guild.name }}</span>
+    </div>
+    <nav class="flex-1 space-y-1">
+      {% set tabs = [
+        ('overview', 'Ubersicht', 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'),
+        ('moderation', 'Moderation', 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z'),
+        ('automod', 'Auto-Mod', 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z'),
+        ('joinleave', 'Join / Leave', 'M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z'),
+        ('autoreply', 'Auto-Reply', 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z'),
+        ('roles', 'Rollen & Verify', 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z'),
+        ('tickets', 'Tickets', 'M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z'),
+        ('levels', 'Level-System', 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6'),
+        ('giveaways', 'Giveaways', 'M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7'),
+        ('logs', 'Server-Logs', 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2'),
+        ('status', 'Status Manager', 'M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4'),
+        ('social', 'Social Media', 'M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1'),
+        ('team', 'Team-Tools', 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z'),
+      ] %}
+      {% for tab_id, tab_name, tab_icon in tabs %}
+      <button onclick="showTab('{{ tab_id }}')" id="nav-{{ tab_id }}" class="nav-item w-full text-left" data-tab="{{ tab_id }}">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ tab_icon }}"/></svg>
+        {{ tab_name }}
+      </button>
+      {% endfor %}
+    </nav>
+    <div class="border-t border-border-muted pt-4 mt-4">
+      <a href="/" class="nav-item w-full text-sm text-text-muted">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        Zuruck
+      </a>
+    </div>
+  </aside>
+
+  <!-- ── Main Content ────────────────────────────────────────────────────── -->
+  <main class="ml-64 flex-1 p-8 max-w-[calc(100vw-256px)]">
+
+    <!-- Toast -->
+    <div id="toast" class="fixed top-6 right-6 z-50 hidden">
+      <div class="bg-bg-card border border-success text-success px-5 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+        <span id="toast-msg">Gespeichert!</span>
+      </div>
+    </div>
+
+    <!-- ═══════════ OVERVIEW ═══════════════════════════════════════════════ -->
+    <div id="tab-overview" class="tab-content">
+      <div class="flex items-center gap-4 mb-8">
+        {% if guild.icon %}
+        <img src="https://cdn.discordapp.com/icons/{{ guild.id }}/{{ guild.icon }}.png" class="w-16 h-16 rounded-2xl">
+        {% else %}
+        <div class="w-16 h-16 bg-discord rounded-2xl flex items-center justify-center text-2xl font-bold">{{ guild.name[0] }}</div>
+        {% endif %}
+        <div>
+          <h1 class="text-3xl font-bold">{{ guild.name }}</h1>
+          <p class="text-text-muted text-sm">ID: {{ guild.id }}</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {% for label, icon, tab in [('Moderation','shield','moderation'),('Tickets','ticket','tickets'),('Level-System','chart','levels'),('Server Logs','list','logs')] %}
+        <button onclick="showTab('{{ tab }}')" class="stat-card text-left">
+          <p class="text-text-muted text-xs uppercase tracking-widest mb-1">{{ label }}</p>
+          <p class="text-2xl font-bold text-discord">Verwalten</p>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- ═══════════ MODERATION ════════════════════════════════════════════ -->
+    <div id="tab-moderation" class="tab-content hidden">
+      <h2 class="section-title">Moderation</h2>
+      <div class="settings-grid">
+        <div class="card col-span-full md:col-span-1">
+          <h3 class="card-title">Einstellungen</h3>
+          <div class="space-y-4">
+            <div class="field-group">
+              <label class="field-label">Mod-Log Kanal ID</label>
+              <input id="mod_log_channel" type="text" class="field-input" placeholder="Kanal-ID">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Mute-Rolle ID</label>
+              <input id="mute_role" type="text" class="field-input" placeholder="Rollen-ID">
+            </div>
+            <button onclick="saveModeration()" class="btn-primary w-full">Speichern</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ AUTOMOD ═══════════════════════════════════════════════ -->
+    <div id="tab-automod" class="tab-content hidden">
+      <h2 class="section-title">Auto-Moderation</h2>
+      <div class="settings-grid">
+        <div class="card">
+          <h3 class="card-title">Anti-Spam</h3>
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="font-medium">Anti-Spam aktivieren</p>
+                <p class="text-text-muted text-xs">Loscht Nachrichten bei zu hoher Rate</p>
+              </div>
+              <label class="toggle"><input type="checkbox" id="antispam_enabled"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Max. Nachrichten</label>
+              <input id="antispam_threshold" type="number" class="field-input" value="5" min="2" max="20">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Zeitfenster (Sekunden)</label>
+              <input id="antispam_interval" type="number" class="field-input" value="5" min="1" max="30">
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Anti-Werbung</h3>
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="font-medium">Anti-Ad aktivieren</p>
+                <p class="text-text-muted text-xs">Loscht Discord-Einladungen und externe Links</p>
+              </div>
+              <label class="toggle"><input type="checkbox" id="antiad_enabled"><span class="toggle-slider"></span></label>
+            </div>
+          </div>
+        </div>
+        <div class="col-span-full">
+          <button onclick="saveAutomod()" class="btn-primary">Speichern</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ JOIN / LEAVE / BOOST ══════════════════════════════════ -->
+    <div id="tab-joinleave" class="tab-content hidden">
+      <h2 class="section-title">Join / Leave / Boost</h2>
+      <div class="flex gap-6">
+        <!-- Config -->
+        <div class="flex-1 space-y-4">
+          {% for event, label in [('join','Beitritt'),('leave','Verlassen'),('boost','Boost')] %}
+          <div class="card">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="card-title mb-0">{{ label }}</h3>
+              <label class="toggle"><input type="checkbox" id="{{ event }}_enabled" onchange="updatePreview()"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="space-y-3">
+              <div class="field-group">
+                <label class="field-label">Kanal-ID</label>
+                <input id="{{ event }}_channel" type="text" class="field-input" placeholder="Kanal-ID" oninput="updatePreview()">
+              </div>
+              <div class="field-group">
+                <label class="field-label">Nachricht (Platzhalter: {user.mention}, {server}, {memberCount})</label>
+                <input id="{{ event }}_message" type="text" class="field-input" placeholder="z.B. Willkommen {user.mention}!" oninput="updatePreview()">
+              </div>
+              <div class="embed-builder" data-event="{{ event }}">
+                <p class="text-xs text-text-muted font-semibold uppercase tracking-widest mb-2">Embed</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="{{ event }}_embed_title" type="text" class="field-input col-span-2" placeholder="Titel" oninput="updatePreview()">
+                  <textarea id="{{ event }}_embed_description" class="field-input col-span-2 h-20 resize-none" placeholder="Beschreibung..." oninput="updatePreview()"></textarea>
+                  <input id="{{ event }}_embed_author_name" type="text" class="field-input" placeholder="Author Name" oninput="updatePreview()">
+                  <input id="{{ event }}_embed_footer_text" type="text" class="field-input" placeholder="Footer Text" oninput="updatePreview()">
+                  <div class="flex items-center gap-2 col-span-2">
+                    <label class="field-label mb-0">Farbe:</label>
+                    <input id="{{ event }}_embed_color" type="color" value="#5865F2" class="h-8 w-16 rounded cursor-pointer border-0 bg-transparent" oninput="updatePreview()">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+          <button onclick="saveJoinLeave()" class="btn-primary">Speichern</button>
+        </div>
+        <!-- Live Preview -->
+        <div class="w-80 flex-shrink-0">
+          <div class="sticky top-8">
+            <p class="text-xs text-text-muted font-semibold uppercase tracking-widest mb-3">Live-Vorschau</p>
+            <div class="discord-preview-window">
+              <div class="discord-preview-header">
+                <span class="text-xs text-text-muted"># preview-kanal</span>
+              </div>
+              <div class="discord-preview-body" id="embed-preview-container">
+                <div id="embed-preview-text" class="text-sm text-white mb-2 hidden"></div>
+                <div id="embed-preview" class="discord-embed hidden">
+                  <div id="embed-color-bar" class="embed-color-bar" style="background:#5865F2"></div>
+                  <div class="embed-content">
+                    <div id="embed-preview-author" class="text-xs text-text-muted mb-1 hidden"></div>
+                    <div id="embed-preview-title" class="font-semibold text-white mb-1 hidden"></div>
+                    <div id="embed-preview-desc" class="text-sm text-gray-300 mb-2 hidden"></div>
+                    <div id="embed-preview-footer" class="text-xs text-text-muted mt-2 hidden"></div>
+                  </div>
+                </div>
+                <p id="embed-preview-empty" class="text-text-muted text-xs">Tippe um eine Vorschau zu sehen...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ AUTO-REPLY ════════════════════════════════════════════ -->
+    <div id="tab-autoreply" class="tab-content hidden">
+      <h2 class="section-title">Auto-Reply</h2>
+      <div class="settings-grid">
+        <div class="card col-span-full">
+          <h3 class="card-title">Neuen Trigger hinzufugen</h3>
+          <div class="flex gap-3 flex-wrap">
+            <input id="ar_trigger" type="text" class="field-input flex-1 min-w-40" placeholder="Trigger-Text">
+            <input id="ar_response" type="text" class="field-input flex-1 min-w-40" placeholder="Antwort">
+            <select id="ar_match_type" class="field-input w-36">
+              <option value="contains">Enthalt</option>
+              <option value="exact">Exakt</option>
+              <option value="startswith">Beginnt mit</option>
+            </select>
+            <button onclick="addAutoReply()" class="btn-primary">Hinzufugen</button>
+          </div>
+        </div>
+        <div class="card col-span-full">
+          <h3 class="card-title">Aktive Trigger</h3>
+          <div id="ar-list" class="space-y-2">
+            <p class="text-text-muted text-sm">Laden...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ ROLES & VERIFY ════════════════════════════════════════ -->
+    <div id="tab-roles" class="tab-content hidden">
+      <h2 class="section-title">Rollen & Verifizierung</h2>
+      <div class="settings-grid">
+        <div class="card">
+          <h3 class="card-title">Verifizierung</h3>
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <p class="font-medium">Verify-System aktivieren</p>
+              <label class="toggle"><input type="checkbox" id="verify_enabled"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Verify-Kanal ID</label>
+              <input id="verify_channel" type="text" class="field-input" placeholder="Kanal-ID">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Verify-Rolle ID</label>
+              <input id="verify_role" type="text" class="field-input" placeholder="Rollen-ID">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Panel-Nachricht</label>
+              <textarea id="verify_message" class="field-input h-20 resize-none" placeholder="Klicke den Button um dich zu verifizieren!"></textarea>
+            </div>
+            <button onclick="saveRoles()" class="btn-primary w-full">Speichern</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ TICKETS ═══════════════════════════════════════════════ -->
+    <div id="tab-tickets" class="tab-content hidden">
+      <h2 class="section-title">Ticket-System</h2>
+      <div class="settings-grid">
+        <div class="card">
+          <h3 class="card-title">Konfiguration</h3>
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <p class="font-medium">Tickets aktivieren</p>
+              <label class="toggle"><input type="checkbox" id="tickets_enabled"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="field-group"><label class="field-label">Kategorie-ID</label><input id="tickets_category" type="text" class="field-input" placeholder="Kategorie-ID"></div>
+            <div class="field-group"><label class="field-label">Log-Kanal ID</label><input id="tickets_log_channel" type="text" class="field-input" placeholder="Kanal-ID"></div>
+            <div class="field-group"><label class="field-label">Support-Rolle ID</label><input id="tickets_support_role" type="text" class="field-input" placeholder="Rollen-ID"></div>
+            <button onclick="saveTickets()" class="btn-primary w-full">Speichern</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Aktive Tickets</h3>
+          <div id="tickets-list" class="space-y-2 text-sm text-text-muted">Laden...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ LEVELS ════════════════════════════════════════════════ -->
+    <div id="tab-levels" class="tab-content hidden">
+      <h2 class="section-title">Level-System</h2>
+      <div class="settings-grid">
+        <div class="card">
+          <h3 class="card-title">Einstellungen</h3>
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <p class="font-medium">Level-System aktivieren</p>
+              <label class="toggle"><input type="checkbox" id="levels_enabled"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="field-group"><label class="field-label">Level-Up Kanal ID</label><input id="levels_channel" type="text" class="field-input" placeholder="Leer = gleicher Kanal"></div>
+            <div class="field-group">
+              <label class="field-label">Level-Up Nachricht</label>
+              <input id="levels_message" type="text" class="field-input" placeholder="GG {user.mention}! Du bist Level {level}!">
+              <p class="text-text-muted text-xs mt-1">Platzhalter: {user.mention}, {level}</p>
+            </div>
+            <div class="field-group"><label class="field-label">XP pro Nachricht</label><input id="xp_per_message" type="number" class="field-input" value="15"></div>
+            <div class="field-group"><label class="field-label">XP Cooldown (Sekunden)</label><input id="xp_cooldown" type="number" class="field-input" value="60"></div>
+            <button onclick="saveLevels()" class="btn-primary w-full">Speichern</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Top 10 Rangliste</h3>
+          <div id="leaderboard-list" class="space-y-2 text-sm text-text-muted">Laden...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ GIVEAWAYS ═════════════════════════════════════════════ -->
+    <div id="tab-giveaways" class="tab-content hidden">
+      <h2 class="section-title">Giveaways</h2>
+      <div class="card max-w-xl">
+        <h3 class="card-title">Hinweis</h3>
+        <p class="text-text-muted text-sm">Giveaways werden direkt uber den Discord-Slash-Command <code class="bg-bg-hover px-1 py-0.5 rounded text-discord">/gstart</code> gestartet.</p>
+        <p class="text-text-muted text-sm mt-2">Parameter: <code class="bg-bg-hover px-1 py-0.5 rounded text-xs">prize</code>, <code class="bg-bg-hover px-1 py-0.5 rounded text-xs">duration</code> (z.B. 1h, 2d), <code class="bg-bg-hover px-1 py-0.5 rounded text-xs">winners</code></p>
+      </div>
+    </div>
+
+    <!-- ═══════════ SERVER LOGS ═══════════════════════════════════════════ -->
+    <div id="tab-logs" class="tab-content hidden">
+      <h2 class="section-title">Server-Logs</h2>
+      <div class="settings-grid">
+        <div class="card">
+          <h3 class="card-title">Log-Kanal</h3>
+          <div class="field-group mb-4"><label class="field-label">Log-Kanal ID</label><input id="log_channel" type="text" class="field-input" placeholder="Kanal-ID"></div>
+          <button onclick="saveLogs()" class="btn-primary">Speichern</button>
+        </div>
+        <div class="card col-span-full md:col-span-1">
+          <h3 class="card-title">Events</h3>
+          <div class="grid grid-cols-2 gap-3" id="log-events-grid">
+            {% set log_events = [
+              ('message_delete','Nachricht geloscht'),('message_edit','Nachricht bearbeitet'),
+              ('message_bulk_delete','Massen-Loschung'),('member_join','Mitglied beigetreten'),
+              ('member_remove','Mitglied verlassen'),('member_ban','Ban'),
+              ('member_unban','Entbann'),('member_update_nickname','Nickname'),
+              ('member_update_roles','Rollen-Anderung'),('role_create','Rolle erstellt'),
+              ('role_delete','Rolle geloscht'),('role_update','Rolle geandert'),
+              ('channel_create','Kanal erstellt'),('channel_delete','Kanal geloscht'),
+              ('channel_update','Kanal geandert'),('voice_join','Voice beigetreten'),
+              ('voice_leave','Voice verlassen'),('voice_move','Voice gewechselt'),
+              ('guild_update','Server geandert'),('emoji_update','Emoji'),
+              ('invite_create','Einladung erstellt'),('invite_delete','Einladung geloscht'),
+            ] %}
+            {% for event_key, event_label in log_events %}
+            <div class="flex items-center justify-between bg-bg-hover rounded-lg px-3 py-2">
+              <span class="text-sm">{{ event_label }}</span>
+              <label class="toggle-sm"><input type="checkbox" id="log_{{ event_key }}" checked><span class="toggle-slider-sm"></span></label>
+            </div>
+            {% endfor %}
+          </div>
+          <button onclick="saveLogEvents()" class="btn-primary mt-4">Events speichern</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ STATUS MANAGER ════════════════════════════════════════ -->
+    <div id="tab-status" class="tab-content hidden">
+      <h2 class="section-title">Status Manager</h2>
+      <div class="settings-grid">
+        <div class="card">
+          <h3 class="card-title">Einstellungen</h3>
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <p class="font-medium">Rotation aktivieren</p>
+              <label class="toggle"><input type="checkbox" id="status_enabled"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="field-group"><label class="field-label">Wechsel-Intervall (Sekunden)</label><input id="status_rotation_interval" type="number" class="field-input" value="300"></div>
+          </div>
+        </div>
+        <div class="card col-span-full">
+          <h3 class="card-title">Status-Eintrager</h3>
+          <div id="status-list" class="space-y-2 mb-4">
+            <p class="text-text-muted text-sm">Laden...</p>
+          </div>
+          <div class="flex gap-3 flex-wrap">
+            <select id="new_status_type" class="field-input w-36">
+              <option value="playing">Spielt</option>
+              <option value="watching">Schaut</option>
+              <option value="listening">Hort</option>
+              <option value="streaming">Streamt</option>
+              <option value="competing">Wettkampf</option>
+            </select>
+            <input id="new_status_name" type="text" class="field-input flex-1" placeholder="Status-Text">
+            <select id="new_status_online" class="field-input w-28">
+              <option value="online">Online</option>
+              <option value="idle">Abwesend</option>
+              <option value="dnd">Nicht storen</option>
+            </select>
+            <button onclick="addStatusEntry()" class="btn-primary">Hinzufugen</button>
+          </div>
+          <button onclick="saveStatus()" class="btn-primary mt-4">Speichern</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ SOCIAL MEDIA ══════════════════════════════════════════ -->
+    <div id="tab-social" class="tab-content hidden">
+      <h2 class="section-title">Social-Media-Benachrichtigungen</h2>
+      <div class="settings-grid">
+        <div class="card col-span-full">
+          <h3 class="card-title">Abonnement hinzufugen</h3>
+          <div class="flex gap-3 flex-wrap">
+            <select id="social_platform" class="field-input w-36">
+              <option value="youtube">YouTube</option>
+              <option value="twitch">Twitch</option>
+              <option value="instagram">Instagram</option>
+              <option value="tiktok">TikTok</option>
+              <option value="kick">Kick</option>
+            </select>
+            <input id="social_handle" type="text" class="field-input flex-1 min-w-40" placeholder="Kanal-ID / Username">
+            <input id="social_channel_id" type="text" class="field-input w-40" placeholder="Discord Kanal-ID">
+            <input id="social_role_id" type="text" class="field-input w-36" placeholder="Mention-Rolle (opt.)">
+            <button onclick="addSocial()" class="btn-primary">Hinzufugen</button>
+          </div>
+        </div>
+        <div class="card col-span-full">
+          <h3 class="card-title">Aktive Abonnements</h3>
+          <div id="social-list" class="space-y-2 text-sm text-text-muted">Laden...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ TEAM TOOLS ════════════════════════════════════════════ -->
+    <div id="tab-team" class="tab-content hidden">
+      <h2 class="section-title">Team-Tools</h2>
+      <div class="card max-w-xl">
+        <h3 class="card-title">Hinweis</h3>
+        <p class="text-text-muted text-sm">Team-Mitglieder werden uber Discord-Slash-Commands verwaltet:</p>
+        <ul class="mt-3 space-y-1 text-sm text-text-muted list-disc list-inside">
+          <li><code class="text-discord">/team add @nutzer Rolle [Notiz]</code></li>
+          <li><code class="text-discord">/team remove @nutzer</code></li>
+          <li><code class="text-discord">/team list</code></li>
+          <li><code class="text-discord">/team post [#kanal]</code> — Postet die Team-Liste</li>
+        </ul>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const GUILD_ID = {{ guild_id }};
+let settings = {};
+let statusEntries = [];
+
+async function loadSettings() {
+  const resp = await fetch(`/api/guild/${GUILD_ID}/settings`);
+  settings = await resp.json();
+  applySettings();
+}
+
+function applySettings() {
+  const fields = [
+    'mod_log_channel','mute_role',
+    'antispam_enabled','antispam_threshold','antispam_interval','antiad_enabled',
+    'join_enabled','join_channel','join_message',
+    'leave_enabled','leave_channel','leave_message',
+    'boost_enabled','boost_channel','boost_message',
+    'verify_enabled','verify_channel','verify_role','verify_message',
+    'levels_enabled','levels_channel','levels_message','xp_per_message','xp_cooldown',
+    'tickets_enabled','tickets_category','tickets_log_channel','tickets_support_role',
+    'log_channel','status_enabled','status_rotation_interval'
+  ];
+  fields.forEach(f => {
+    const el = document.getElementById(f);
+    if (!el) return;
+    if (el.type === 'checkbox') el.checked = !!settings[f];
+    else el.value = settings[f] || '';
+  });
+
+  // Embeds
+  ['join','leave','boost'].forEach(ev => {
+    const emb = settings[`${ev}_embed`] || {};
+    ['title','description','author_name','footer_text','color'].forEach(k => {
+      const el = document.getElementById(`${ev}_embed_${k}`);
+      if (el) el.value = emb[k] || (k === 'color' ? '#5865F2' : '');
+    });
+  });
+
+  // Status rotation
+  statusEntries = settings.status_rotation || [];
+  renderStatusList();
+
+  // Log events
+  const logEvents = settings.log_events || {};
+  Object.keys(logEvents).forEach(k => {
+    const el = document.getElementById(`log_${k}`);
+    if (el) el.checked = logEvents[k] !== false;
+  });
+}
+
+async function patchSettings(data) {
+  await fetch(`/api/guild/${GUILD_ID}/settings`, {
+    method: 'PATCH',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(data)
+  });
+  showToast('Gespeichert!');
+}
+
+function saveModeration() {
+  patchSettings({mod_log_channel: v('mod_log_channel'), mute_role: v('mute_role')});
+}
+function saveAutomod() {
+  patchSettings({antispam_enabled: cb('antispam_enabled'), antispam_threshold: num('antispam_threshold'), antispam_interval: num('antispam_interval'), antiad_enabled: cb('antiad_enabled')});
+}
+function saveJoinLeave() {
+  ['join','leave','boost'].forEach(ev => {
+    const embed = {title: v(`${ev}_embed_title`), description: v(`${ev}_embed_description`), author_name: v(`${ev}_embed_author_name`), footer_text: v(`${ev}_embed_footer_text`), color: v(`${ev}_embed_color`)};
+    settings[`${ev}_embed`] = embed;
+  });
+  patchSettings({
+    join_enabled: cb('join_enabled'), join_channel: v('join_channel'), join_message: v('join_message'), join_embed: settings.join_embed,
+    leave_enabled: cb('leave_enabled'), leave_channel: v('leave_channel'), leave_message: v('leave_message'), leave_embed: settings.leave_embed,
+    boost_enabled: cb('boost_enabled'), boost_channel: v('boost_channel'), boost_message: v('boost_message'), boost_embed: settings.boost_embed,
+  });
+}
+function saveRoles() {
+  patchSettings({verify_enabled: cb('verify_enabled'), verify_channel: v('verify_channel'), verify_role: v('verify_role'), verify_message: v('verify_message')});
+}
+function saveTickets() {
+  patchSettings({tickets_enabled: cb('tickets_enabled'), tickets_category: v('tickets_category'), tickets_log_channel: v('tickets_log_channel'), tickets_support_role: v('tickets_support_role')});
+}
+function saveLevels() {
+  patchSettings({levels_enabled: cb('levels_enabled'), levels_channel: v('levels_channel'), levels_message: v('levels_message'), xp_per_message: num('xp_per_message'), xp_cooldown: num('xp_cooldown')});
+}
+function saveLogs() {
+  patchSettings({log_channel: v('log_channel')});
+}
+function saveLogEvents() {
+  const events = {};
+  document.querySelectorAll('[id^="log_"]').forEach(el => {
+    const key = el.id.replace('log_','');
+    events[key] = el.checked;
+  });
+  patchSettings({log_events: events});
+}
+function saveStatus() {
+  patchSettings({status_enabled: cb('status_enabled'), status_rotation_interval: num('status_rotation_interval'), status_rotation: statusEntries});
+}
+
+// ── Auto Reply ──
+async function loadAutoReplies() {
+  const resp = await fetch(`/api/guild/${GUILD_ID}/autoreplies`);
+  const items = await resp.json();
+  const el = document.getElementById('ar-list');
+  if (!items.length) { el.innerHTML = '<p class="text-text-muted text-sm">Keine Trigger vorhanden.</p>'; return; }
+  el.innerHTML = items.map(i => `
+    <div class="flex items-center justify-between bg-bg-hover rounded-lg px-4 py-3">
+      <div><span class="text-xs text-discord font-mono mr-2">[${i.match_type}]</span><span class="font-medium">${i.trigger}</span><span class="text-text-muted mx-2">→</span><span class="text-sm">${i.response}</span></div>
+      <button onclick="deleteAR(${i.id})" class="text-danger hover:text-red-400 text-xs">Loschen</button>
+    </div>`).join('');
+}
+async function addAutoReply() {
+  const trigger = v('ar_trigger'), response = v('ar_response'), match_type = v('ar_match_type');
+  if (!trigger || !response) return;
+  await fetch(`/api/guild/${GUILD_ID}/autoreplies`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({trigger,response,match_type})});
+  showToast('Trigger hinzugefugt!');
+  loadAutoReplies();
+}
+async function deleteAR(id) {
+  await fetch(`/api/guild/${GUILD_ID}/autoreplies/${id}`, {method:'DELETE'});
+  loadAutoReplies();
+}
+
+// ── Social ──
+async function loadSocial() {
+  const resp = await fetch(`/api/guild/${GUILD_ID}/social`);
+  const items = await resp.json();
+  const el = document.getElementById('social-list');
+  if (!items.length) { el.innerHTML = '<p class="text-text-muted text-sm">Keine Abonnements.</p>'; return; }
+  const icons = {youtube:'🎬', twitch:'🟣', instagram:'📸', tiktok:'🎵', kick:'🟢'};
+  el.innerHTML = items.map(i => `
+    <div class="flex items-center justify-between bg-bg-hover rounded-lg px-4 py-3">
+      <span>${icons[i.platform]||'🌐'} <strong>${i.platform}</strong> — ${i.handle} → <span class="text-discord">#${i.channel_id}</span></span>
+      <button onclick="deleteSocial(${i.id})" class="text-danger hover:text-red-400 text-xs">Loschen</button>
+    </div>`).join('');
+}
+async function addSocial() {
+  const body = {platform: v('social_platform'), handle: v('social_handle'), channel_id: parseInt(v('social_channel_id')), mention_role_id: v('social_role_id') ? parseInt(v('social_role_id')) : null};
+  if (!body.handle || !body.channel_id) return;
+  await fetch(`/api/guild/${GUILD_ID}/social`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  showToast('Hinzugefugt!');
+  loadSocial();
+}
+async function deleteSocial(id) {
+  await fetch(`/api/guild/${GUILD_ID}/social/${id}`, {method:'DELETE'});
+  loadSocial();
+}
+
+// ── Tickets ──
+async function loadTickets() {
+  const resp = await fetch(`/api/guild/${GUILD_ID}/tickets`);
+  const items = await resp.json();
+  const el = document.getElementById('tickets-list');
+  if (!items.length) { el.innerHTML = '<p class="text-sm text-text-muted">Keine Tickets.</p>'; return; }
+  el.innerHTML = items.slice(0,10).map(t => `<div class="flex justify-between bg-bg-hover rounded px-3 py-2 text-sm"><span><@${t.user_id}></span><span class="badge-${t.status}">${t.status}</span></div>`).join('');
+}
+
+// ── Leaderboard ──
+async function loadLeaderboard() {
+  const resp = await fetch(`/api/guild/${GUILD_ID}/leaderboard`);
+  const items = await resp.json();
+  const el = document.getElementById('leaderboard-list');
+  if (!items.length) { el.innerHTML = '<p class="text-text-muted text-sm">Noch keine Daten.</p>'; return; }
+  el.innerHTML = items.map((r,i) => `
+    <div class="flex items-center justify-between bg-bg-hover rounded-lg px-3 py-2">
+      <div class="flex items-center gap-3"><span class="text-text-muted text-sm w-5">#${i+1}</span><span class="text-sm">${r.user_id}</span></div>
+      <span class="text-discord font-semibold text-sm">Lv.${r.level} • ${r.xp} XP</span>
+    </div>`).join('');
+}
+
+// ── Status ──
+function addStatusEntry() {
+  statusEntries.push({type: v('new_status_type'), name: v('new_status_name'), status: v('new_status_online')});
+  document.getElementById('new_status_name').value = '';
+  renderStatusList();
+}
+function renderStatusList() {
+  const el = document.getElementById('status-list');
+  if (!statusEntries.length) { el.innerHTML = '<p class="text-text-muted text-sm">Keine Eintrager.</p>'; return; }
+  el.innerHTML = statusEntries.map((e,i) => `
+    <div class="flex items-center justify-between bg-bg-hover rounded-lg px-4 py-2">
+      <span class="text-sm"><span class="text-discord mr-2">${e.type}</span>${e.name} <span class="text-text-muted ml-2">(${e.status})</span></span>
+      <button onclick="removeStatus(${i})" class="text-danger text-xs">Entfernen</button>
+    </div>`).join('');
+}
+function removeStatus(i) { statusEntries.splice(i,1); renderStatusList(); }
+
+// ── Helpers ──
+function v(id) { const el = document.getElementById(id); return el ? el.value : ''; }
+function cb(id) { const el = document.getElementById(id); return el ? el.checked : false; }
+function num(id) { const el = document.getElementById(id); return el ? parseInt(el.value)||0 : 0; }
+
+function showToast(msg='Gespeichert!') {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.remove('hidden');
+  setTimeout(() => t.classList.add('hidden'), 3000);
+}
+
+function showTab(id) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+  document.querySelectorAll('.nav-item[data-tab]').forEach(el => el.classList.remove('active'));
+  const tab = document.getElementById(`tab-${id}`);
+  if (tab) tab.classList.remove('hidden');
+  const nav = document.getElementById(`nav-${id}`);
+  if (nav) nav.classList.add('active');
+
+  if (id === 'autoreply') loadAutoReplies();
+  if (id === 'social') loadSocial();
+  if (id === 'tickets') loadTickets();
+  if (id === 'levels') loadLeaderboard();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadSettings();
+  showTab('overview');
+});
+</script>
+{% endblock %}

@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-base: #0D0D0D;
+  --bg-card: #161616;
+  --bg-input: #1f1f1f;
+  --accent: #5865F2;
+  --accent-hover: #4752c4;
+  --success: #43b581;
+  --danger: #ed4245;
+  --text-muted: #8e8ea0;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: var(--bg-base);
+  color: #ffffff;
+}
+
+input, select, textarea {
+  background: var(--bg-input);
+  border: 1px solid #2a2a2a;
+  color: white;
+  border-radius: 6px;
+  padding: 8px 12px;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0D0D0D; }
+::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 3px; }

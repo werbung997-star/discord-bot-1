@@ -1,0 +1,24 @@
+﻿# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# build output
+.next/
+out/
+build/
+
+# env files (Secrets bleiben lokal)
+.env
+.env.local
+.env.production
+.env*.local
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# vercel
+.vercel
+.vercel
